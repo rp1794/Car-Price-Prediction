@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Car Price Predictor</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+      crossorigin="anonymous"
+    />
+  </head>
+  <body class="bg-dark">
+    <div class="container">
+      <div class="row">
+        <div class="card mt-50" style="width: 100%; height: 100%">
+          <div class="card-header">
+            <div class="col-12" style="text-align: center">
+              <h1>Welcome To Car Price Predictor</h1>
+            </div>
+          </div>
+          <div class="card-body">
+            <form method="post" accept-charset="utf-8">
+              <div class="col-10 form-group" style="text-align: center">
+                <label><b>Select Company : </b></label>
+                <select
+                  class="selectpicker form-control"
+                  id="company"
+                  name="company"
+                  required="1"
+                  onchange="load_modal(this.id, 'model')"
+                >
+                  {% for c in companies%}
+                  <option value="{{ c }}">{{ c }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-10 form-group" style="text-align: center">
+                <label><b>Select Model : </b></label>
+                <select
+                  class="selectpicker form-control"
+                  id="model"
+                  name="model"
+                  required="1"
+                >
+                  <option value=""></option>
+                </select>
+              </div>
+              <div class="col-10 form-group" style="text-align: center">
+                <label><b>Select Year Of Purchase: </b></label>
+                <select
+                  class="selectpicker form-control"
+                  id="year"
+                  name="year"
+                  required="1"
+                >
+                  {% for year in years%}
+                  <option value="{{ year }}">{{ year }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-10 form-group" style="text-align: center">
+                <label><b>Select Fuel_Type : </b></label>
+                <select
+                  class="selectpicker form-control"
+                  id="fuel"
+                  name="fuel"
+                  required="1"
+                >
+                  {% for fuel_type in fuel_types %}
+                  <option value="{{ fuel_type }}">{{ fuel_type }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-10 form-group" style="text-align: center">
+                <label><b>Enter The Number Of Kilometer Travelled : </b></label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="km"
+                  name="km"
+                  placeholder="Enter The Number Of Kilometer Travelled"
+                />
+              </div>
+              <div class="col-10 form-group" style="text-align: center">
+                <button
+                  class="btn btn-primary form-control"
+                  onclick="send_data()"
+                >
+                  Predict Price
+                </button>
+              </div>
+            </form>
+            <br />
+            <div class="row">
+              <div class="col-12" style="text-align: center">
+                <h3><span id="prediction"></span></h3>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const carModels = JSON.parse(`{{ car_models | tojson | safe }}`);
+
+      // console.log(carModels);
+
+      function load_modal(companyId, modelId) {
+        var company = document.getElementById(companyId).value;
+
+        var model = document.getElementById(modelId);
+
+        model.innerHTML = "";
+
+        var models = carModels[company] || [];
+
+        for (let i = 0; i < models.length; i++) {
+          var option = document.createElement("option");
+
+          option.value = models[i];
+
+          option.text = models[i];
+
+          model.add(option);
+        }
+      }
+
+      function form_handler(event) {
+        event.preventDefault();
+      }
+
+      function send_data() {
+        document.querySelector("form").addEventListener("submit", form_handler);
+
+        var fd = new FormData(document.querySelector("form"));
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("POST", "/predict", true);
+
+        document.getElementById("prediction").innerHTML =
+          "Wait For The Prdecited Price....";
+
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState == XMLHttpRequest.DONE) {
+            document.getElementById("prediction").innerHTML =
+              "Prediction : rupees " + xhr.responseText;
+          }
+        };
+        xhr.onload = function () {};
+        xhr.send(fd);
+      }
+    </script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+      crossorigin="anonymous"
+    ></script>
+  </body>
+</html>
